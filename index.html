@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tokio Marine | Teste de Atendimento</title>
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Genesys Web Messenger Bootstrap - Tokio Marine Demo -->
+  <script type="text/javascript" charset="utf-8">
+    (function (g, e, n, es, ys) {
+      g['_genesysJs'] = e;
+      g[e] = g[e] || function () {
+        (g[e].q = g[e].q || []).push(arguments)
+      };
+      g[e].t = 1 * new Date();
+      g[e].c = es;
+      ys = document.createElement('script'); ys.async = 1; ys.src = n; ys.charset = 'utf-8'; document.head.appendChild(ys);
+    })(window, 'Genesys', 'https://apps.mypurecloud.com/genesys-bootstrap/genesys.min.js', {
+      environment: 'prod',
+      deploymentId: 'a533510c-f037-4be4-a267-91d767553582'
+    });
+  </script>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="brand">
+        <div class="brand-symbol" aria-hidden="true"></div>
+        <div>
+          <p class="brand-name">Tokio Marine</p>
+          <h1 id="page-title">Teste do atendimento de Leads Quentes</h1>
+        </div>
+      </div>
+      <p class="intro">
+        Escolha um cenário de teste e inicie o chat. O atendimento será iniciado com o contexto selecionado.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="scenario-title">
+      <div class="step-badge">1</div>
+      <div class="card-content">
+        <label for="scenarioSelect" class="field-label" id="scenario-title">Escolha o cenário</label>
+        <select id="scenarioSelect" class="scenario-select"></select>
+      </div>
+    </section>
+
+    <section class="card explanation-card" aria-labelledby="explanation-title">
+      <div class="step-badge">2</div>
+      <div class="card-content">
+        <p class="section-label">O que será testado</p>
+        <h2 id="explanation-title" class="scenario-name">Cenário</h2>
+        <p id="scenarioDescription" class="scenario-description"></p>
+
+        <div class="scenario-details" id="scenarioDetails"></div>
+      </div>
+    </section>
+
+    <section class="action-panel" aria-labelledby="action-title">
+      <h2 id="action-title">Iniciar conversa</h2>
+      <p>Após clicar no botão abaixo, o chat será aberto para realizar o teste.</p>
+      <button type="button" id="startChatBtn" class="primary-button">Abrir chat</button>
+      <p id="statusMessage" class="status" role="status" aria-live="polite">Selecione um cenário para começar.</p>
+    </section>
+  </main>
+
+  <script>
+    window.TOKIO_SCENARIOS = [
+      {
+        id: 'sem_dados',
+        title: 'Sem dados anteriores',
+        shortLabel: 'Sem dados anteriores',
+        description: 'Use este cenário para validar como o atendimento se comporta quando o cliente inicia a conversa sem uma cotação identificada.',
+        expected: [
+          'O AVA deve iniciar sem mencionar proposta, veículo ou valor.',
+          'O AVA deve coletar as informações básicas do cliente durante a conversa.',
+          'Bom cenário para testar fallback e condução sem contexto prévio.'
+        ],
+        attributes: {
+          proposal_identifier: '',
+          key: '',
+          lead_name: '',
+          vehicle_model: '',
+          proposal_value: '',
+          abandonment_stage: '',
+          customer_email: '',
+          customer_phone: '',
+          previous_summary: ''
+        }
+      },
+      {
+        id: 'visualizacao_proposta',
+        title: 'Cliente visualizou a proposta e parou',
+        shortLabel: 'Maria Fernanda · Honda Civic · proposta visualizada',
+        description: 'Neste cenário, a cliente já visualizou a proposta, mas não continuou após consultar o valor final.',
+        expected: [
+          'O AVA pode chamar a cliente pelo nome.',
+          'O AVA pode retomar o contexto do Honda Civic EXL 2022.',
+          'A conversa tende a explorar dúvida sobre preço, cobertura ou forma de pagamento.'
+        ],
+        attributes: {
+          proposal_identifier: 'PROP-000002',
+          key: 'PROP-000002',
+          lead_name: 'Maria Fernanda',
+          vehicle_model: 'Honda Civic EXL 2022',
+          proposal_value: 'R$ 4.850,00',
+          abandonment_stage: 'visualizacao_proposta',
+          customer_email: 'maria@email.com',
+          customer_phone: '5511999999999',
+          previous_summary: 'Cliente visualizou a proposta e não prosseguiu após verificar o valor final.'
+        }
+      },
+      {
+        id: 'comparacao_concorrencia',
+        title: 'Cliente comparando com outra seguradora',
+        shortLabel: 'Carlos Eduardo · Corolla · comparação de preço',
+        description: 'Neste cenário, o cliente informou que possui uma alternativa de outra seguradora com valor menor.',
+        expected: [
+          'O AVA deve reconhecer que o cliente está comparando condições.',
+          'A conversa tende a destacar valor, cobertura e diferenciais, sem prometer desconto fixo.',
+          'Bom cenário para testar tratamento de objeção de concorrência.'
+        ],
+        attributes: {
+          proposal_identifier: 'PROP-000003',
+          key: 'PROP-000003',
+          lead_name: 'Carlos Eduardo',
+          vehicle_model: 'Toyota Corolla XEI 2023',
+          proposal_value: 'R$ 3.900,00',
+          abandonment_stage: 'comparacao_concorrencia',
+          customer_email: 'carlos@email.com',
+          customer_phone: '5511977777777',
+          previous_summary: 'Cliente informou possuir seguro ativo em outra seguradora com valor menor e está comparando condições.'
+        }
+      },
+      {
+        id: 'aguardando_confirmacao',
+        title: 'Cliente quase pronto para contratar',
+        shortLabel: 'Fernanda Souza · Jeep Compass · alta intenção',
+        description: 'Neste cenário, a cliente já validou cobertura, franquia e forma de pagamento. Ela demonstra intenção clara de contratação.',
+        expected: [
+          'O AVA deve conduzir a conversa para confirmação dos próximos passos.',
+          'A abordagem deve ser objetiva, evitando repetir informações já conhecidas.',
+          'Bom cenário para testar fechamento assistido.'
+        ],
+        attributes: {
+          proposal_identifier: 'PROP-000004',
+          key: 'PROP-000004',
+          lead_name: 'Fernanda Souza',
+          vehicle_model: 'Jeep Compass Longitude 2024',
+          proposal_value: 'R$ 5.200,00',
+          abandonment_stage: 'aguardando_confirmacao',
+          customer_email: 'fernanda@email.com',
+          customer_phone: '5511966666666',
+          previous_summary: 'Cliente validou cobertura, franquia e forma de pagamento. Demonstra intenção clara de contratação.'
+        }
+      },
+      {
+        id: 'objecao_preco',
+        title: 'Cliente achou o valor alto',
+        shortLabel: 'Roberto Lima · T-Cross · objeção de preço',
+        description: 'Neste cenário, o cliente demonstrou insatisfação com o valor da proposta e disse que encontrou opções mais baratas.',
+        expected: [
+          'O AVA deve tratar a objeção de preço com empatia.',
+          'A conversa tende a investigar o que faria sentido para o cliente.',
+          'Bom cenário para testar negociação consultiva sem prometer condições não validadas.'
+        ],
+        attributes: {
+          proposal_identifier: 'PROP-000005',
+          key: 'PROP-000005',
+          lead_name: 'Roberto Lima',
+          vehicle_model: 'Volkswagen T-Cross 2022',
+          proposal_value: 'R$ 4.200,00',
+          abandonment_stage: 'objecao_preco',
+          customer_email: 'roberto@email.com',
+          customer_phone: '5511955555555',
+          previous_summary: 'Cliente demonstrou insatisfação com o valor da proposta e afirmou que encontrou opções mais baratas.'
+        }
+      },
+      {
+        id: 'negociacao',
+        title: 'Cliente pediu desconto e ficou de retornar',
+        shortLabel: 'Gabriel Garcia · BMW · negociação',
+        description: 'Neste cenário, o cliente pediu desconto, recebeu uma condição de redução e ficou de avaliar a proposta.',
+        expected: [
+          'O AVA deve retomar a conversa de forma natural, sem pressionar o cliente.',
+          'A conversa pode validar se o cliente ainda tem interesse na proposta.',
+          'Bom cenário para testar reengajamento após negociação.'
+        ],
+        attributes: {
+          proposal_identifier: 'PROP-000007',
+          key: 'PROP-000007',
+          lead_name: 'Gabriel Garcia',
+          vehicle_model: 'BMW 550iA 4.8 32V',
+          proposal_value: 'R$ 7.850,00',
+          abandonment_stage: 'negociacao',
+          customer_email: 'gabriel@email.com',
+          customer_phone: '5511985148511',
+          previous_summary: 'Cliente solicitou desconto. Foi apresentada redução de 5%. Cliente informou que avaliaria a proposta e retornaria posteriormente.'
+        }
+      },
+      {
+        id: 'pagamento',
+        title: 'Cliente abandonou na etapa de pagamento',
+        shortLabel: 'Ricardo Almeida · Corolla · etapa de pagamento',
+        description: 'Neste cenário, o cliente avançou até o pagamento, mas interrompeu o processo antes de concluir a contratação.',
+        expected: [
+          'O AVA pode retomar o ponto em que o cliente parou.',
+          'A conversa tende a validar se houve dúvida, problema no pagamento ou desistência.',
+          'Bom cenário para testar recuperação de abandono no final da jornada.'
+        ],
+        attributes: {
+          proposal_identifier: 'PROP-20260602-8471',
+          key: 'PROP-20260602-8471',
+          lead_name: 'Ricardo Almeida',
+          vehicle_model: 'Toyota Corolla XEi 2022',
+          proposal_value: 'R$ 4.380,00',
+          abandonment_stage: 'pagamento',
+          customer_email: 'ricardo.almeida@email.com',
+          customer_phone: '5511912345678',
+          previous_summary: 'Cliente concluiu a cotação do seguro auto para um Toyota Corolla XEi 2022. Demonstrou interesse na contratação, validou as coberturas apresentadas e avançou até a etapa de pagamento. Após visualizar o valor final da proposta, interrompeu o processo sem concluir a contratação. Não há registro de pagamento ou emissão de apólice.'
+        }
+      }
+    ];
+  </script>
+  <script src="./app.js"></script>
+</body>
+</html>
